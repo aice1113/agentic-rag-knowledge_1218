@@ -1,7 +1,7 @@
-# agentic-rag-knowledge
+# agentic-rag-knowledge_1218
 
 外部の LLM API を使わず、Google Colab（T4 GPU）上のローカルモデルだけで動く、マルチモーダル対応の Agentic RAG システムです。
-HTML・PDF・画像からナレッジを作ってこのリポジトリ（Private）に保存し、Gradio の画面から根拠付きで質問に答えます。
+HTML・PDF・画像からナレッジを作ってこのリポジトリ（**公開**）に保存し、Gradio の画面から根拠付きで質問に答えます。
 
 要件の詳細は [REQUIREMENTS.md](REQUIREMENTS.md) を参照してください。
 
@@ -27,22 +27,25 @@ HTML・PDF・画像からナレッジを作ってこのリポジトリ（Private
 
 ## セットアップ
 
-### 1. GitHub のトークンを作る
+> **このリポジトリは公開されています。** 置いたものは誰でも閲覧できます。トークン・パスワード・社内文書・個人情報は絶対に置かないでください。ナレッジに取り込むのは、再配布が認められた一般公開の情報だけにしてください。
+
+### 1. GitHub のトークンを作る（Push する 01 ノートブックだけで使う）
 1. GitHub の Settings → Developer settings → Fine-grained personal access tokens → Generate new token を開く。
 2. Repository access で **Only select repositories** を選び、このリポジトリだけを指定する。
 3. Permissions で **Contents: Read and write** だけを付ける（他の権限は付けない）。
 4. 有効期限を設定する（例：90日）。期限が来たら作り直す。
 
 ### 2. リポジトリの保護設定
-- Settings → Code security で、**Secret scanning** と **Push protection** が表示されていれば有効にする（アカウントのプランによっては、Private リポジトリでは使えません）。
-- 使えない場合も、01 ノートブックの Push 前検査でトークンらしき文字列の混入を止めます。
+- Settings → Code security で、**Secret scanning** と **Push protection** を有効にする。
+- 01 ノートブックも、Push の前にトークンらしき文字列の混入を検査します。
+- 万一トークンを Push してしまった場合は、ファイルを消すだけでは不十分です。すぐに GitHub でそのトークンを無効化し、作り直してください。
 
 ### 3. Colab のシークレットに登録する
 Colab の左側の鍵アイコンを開き、次の名前で登録して、ノートブックからのアクセスを許可します。値をコードやセルの出力に書かないでください。
 
 | 名前 | 必須 | 内容 |
 | :--- | :--- | :--- |
-| `GITHUB_TOKEN` | ○ | 手順1で作ったトークン |
+| `GITHUB_TOKEN` | 01 のみ | 手順1で作ったトークン。02 ノートブックは公開リポジトリをトークンなしで読むため不要 |
 | `HF_TOKEN` | — | Hugging Face からのダウンロードが制限されるときに使う |
 | `GRADIO_USERNAME` / `GRADIO_PASSWORD` | — | 外部公開リンク（`share=True`）を使うときだけ必要 |
 
@@ -61,6 +64,18 @@ Colab 無料版では、T4 が割り当てられない時間帯や、セッシ�
 - **コミット前**：ノートブックの出力をクリアしてからコミットしてください（`nbstripout` の導入を推奨）。
 - **ページ番号**：`page_no` は PDF の物理ページ番号です。参照 PDF では印刷されたページ番号と一致しますが、他の PDF ではずれることがあります。
 - **画像由来の情報**：VLM で読み取ったチャンクには誤読の可能性があり、画面上でもその旨を表示します。
+
+## データの出典
+
+ナレッジ（`knowledge/`）は、次の公開情報から自動で抽出したものです。各コンテンツの権利は、それぞれの権利者に帰属します。権利者から削除を求められた場合は、すぐに対応します。
+
+| 種別 | 名称 | URL | 取得日 |
+| :--- | :--- | :--- | :--- |
+| HTML | ニュースサンプルサイト（RAG セミナー用サンプル） | https://koichi-imamura.github.io/rag-seminar/news_sample.html | Ingest 時に記入 |
+| PDF | 厚生労働省「モデル就業規則」 | https://www.mhlw.go.jp/content/001620507.pdf | Ingest 時に記入 |
+| 画像 | 衛星管制システム 定期点検のお知らせ（RAG セミナー用サンプル） | https://raw.githubusercontent.com/koichi-imamura/rag-seminar/main/notice_sample.png | Ingest 時に記入 |
+
+> 取り込み対象を追加するときは、取得元の利用規約で再配布（二次利用）が認められているかを確認し、この表に追記してください。
 
 ## 既知の制約
 
