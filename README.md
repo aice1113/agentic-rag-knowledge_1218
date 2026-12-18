@@ -5,13 +5,13 @@ HTML・PDF・画像からナレッジを作ってこのリポジトリ（**公�
 
 要件の詳細は [REQUIREMENTS.md](REQUIREMENTS.md) を参照してください。
 
-> **ステータス**：初期ファイルのみ。ノートブックはこれから実装します（REQUIREMENTS.md 10章のステップ2以降）。
+> **ステータス**：`01_ingest_to_github.ipynb` を実装済み（Colab T4 での実行は未確認）。`02_agentic_rag_app.ipynb` は未実装です。
 
 ## 構成
 
 | パス | 内容 |
 | :--- | :--- |
-| `notebooks/01_ingest_to_github.ipynb` | 参照データを取得してナレッジを作り、このリポジトリへ Push する（未実装） |
+| `notebooks/01_ingest_to_github.ipynb` | 参照データを取得してナレッジを作り、このリポジトリへ Push する |
 | `notebooks/02_agentic_rag_app.ipynb` | ナレッジを読み込み、Agentic RAG と Gradio の画面を起動する（未実装） |
 | `knowledge/` | `chunks.json` / `embeddings.npy` / `manifest.json`（01 ノートブックが生成する） |
 | `eval/golden_qa.jsonl` | 評価用の質問と正解（12問・原案） |
@@ -82,9 +82,20 @@ Colab 無料版では、T4 が割り当てられない時間帯や、セッシ�
 - 参照データには、答えられるマルチホップ質問を作れる組み合わせがありません。そのため、マルチホップ推論は「1つ目の事実は見つかるが、2つ目がない → 情報不足と答える」形（TC-01）でのみ検証します。
 - 同時に処理できる質問は1件だけです（GPU 1枚のため）。
 
-## 動作確認済みバージョン
+## 動作確認の状況
 
-実装後に記入します（ライブラリのバージョン、モデルの revision、T4 での計測値）。
+### 01_ingest_to_github.ipynb
+ノートブックで固定しているバージョン：`transformers==5.27.1`、`accelerate==1.16.0`、`bitsandbytes==0.51.0`、`sentence-transformers==6.3.0`、`pypdf==7.4.1`、`pypdfium2==5.15.2`、`beautifulsoup4==4.15.0`（`torch` は Colab に入っているものを使う。2.6 以上が必要）。
+
+| 範囲 | 確認方法 | 結果 |
+| :--- | :--- | :--- |
+| 取得・抽出・ノイズ除去・チャンク化・manifest・Push 前検証・評価セットの根拠の紐づけ | 実データで、GPU なしの環境でノートブックのセルをそのまま実行（DRY_RUN） | 698 チャンク（HTML 500、PDF 197、画像 1）。評価セットの根拠 7件すべてを紐づけ。検証はすべて合格 |
+| Embedding（ruri-v3-310m） | CPU で実際に生成し、テスト質問で検索 | TC-01〜03 の根拠チャンクがすべて1位 |
+| VLM の入力作成（Qwen3-VL のプロセッサ） | CPU で実行 | 通知画像は約190トークン、PDF 表紙は縮小後に約960トークン |
+| **VLM の読み込みと生成（4bit, T4）** | — | **未確認**（GPU が必要。Colab での初回実行で確認する） |
+| **GitHub への Push（Git Data API）** | — | **未確認**（トークンが必要。Colab での初回実行で確認する） |
+
+Colab での初回実行の後、VRAM のピーク・所要時間・モデルの revision をここに記入します。
 
 ## 評価セット（`eval/golden_qa.jsonl`）
 
