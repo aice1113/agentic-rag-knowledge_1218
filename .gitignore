@@ -1,0 +1,24 @@
+# --- 機密情報 ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+
+# --- 取得元の一時データ（ナレッジは knowledge/ にテキストとして保存する） ---
+*.pdf
+*.png
+*.jpg
+*.jpeg
+data_raw/
+
+# --- 生成物・キャッシュ ---
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+models/
+*.log
+logs/
+.gradio/
+flagged/
